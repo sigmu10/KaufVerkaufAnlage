@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fallbeispiel – Eintausch Iveco → Ford</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:#f7f6f3;color:#2c2c2a;padding:1.5rem .75rem;display:flex;justify-content:center}
+  .container{max-width:820px;width:100%}
+  h1{font-size:1.2rem;font-weight:700;text-align:center;margin-bottom:.1rem;letter-spacing:-.02em}
+  .subtitle{text-align:center;font-size:.8rem;color:#73726c;margin-bottom:1rem}
+
+  .aufgabe{background:#eeedeb;border-radius:10px;padding:.8rem .9rem;margin-bottom:1rem;font-size:.8rem;line-height:1.6}
+  .aufgabe h2{font-size:.88rem;font-weight:700;margin-bottom:.4rem}
+  .aufgabe p{margin-bottom:.4rem}
+  .aufgabe .data-grid{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;margin:.4rem 0;font-size:.78rem}
+  .aufgabe .label{color:#5f5e5a}
+  .aufgabe .val{font-family:'DM Mono',monospace;font-weight:500;text-align:right}
+  .aufgabe .sep{border-top:1px solid #d3d1c7;margin:.5rem 0}
+  .aufgabe .question{color:#993c1d;font-weight:600}
+
+  /* Ausgangslage vor Teilaufgabe */
+  .al{border-radius:10px;padding:.65rem .8rem;margin-bottom:.8rem;font-size:.78rem;line-height:1.55}
+  .al h3{font-size:.84rem;font-weight:700;margin-bottom:.3rem}
+  .al p{margin-bottom:.3rem}
+  .al .data-grid{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;margin:.3rem 0;font-size:.76rem}
+  .al .label{color:#5f5e5a}
+  .al .val{font-family:'DM Mono',monospace;font-weight:500;text-align:right}
+  .al-dir{background:#fdf5f2;border:1px solid #f0d5c8}
+  .al-dir h3{color:#712b13}
+  .al-ind{background:#eef4fb;border:1px solid #c5d7e8}
+  .al-ind h3{color:#0c447c}
+
+  .btn-row{display:flex;gap:.4rem;justify-content:center;margin-bottom:1.2rem;flex-wrap:wrap}
+  .btn{font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;padding:.25rem .6rem;border-radius:5px;border:1px solid #d3d1c7;background:#fff;color:#5f5e5a;cursor:pointer;transition:all .15s}
+  .btn:hover{background:#eeedeb;border-color:#b4b2a9}
+  .btn-solve{border-color:#0f6e56;color:#0f6e56}.btn-solve:hover{background:#e1f5ee}
+  .btn-reset{border-color:#993c1d;color:#993c1d}.btn-reset:hover{background:#faece7}
+
+  .step{border-radius:10px;padding:.7rem .75rem;margin-bottom:.8rem}
+  .step-header{display:flex;align-items:baseline;gap:.4rem;margin-bottom:.3rem}
+  .step-num{font-size:.68rem;font-weight:700;padding:.1rem .35rem;border-radius:4px;flex-shrink:0}
+  .step h3{font-size:.82rem;font-weight:600}
+  .step-explain{font-size:.74rem;color:#5f5e5a;line-height:1.5;margin-bottom:.4rem;padding-left:.1rem}
+  .step-explain strong{color:#2c2c2a;font-weight:600}
+
+  .s-open{background:#f0f4f8}.s-open .step-num{background:#c5d7e8;color:#1a3a5c}.s-open h3{color:#1a3a5c}
+  .s-kauf{background:#e1f5ee}.s-kauf .step-num{background:#9fe1cb;color:#04342c}.s-kauf h3{color:#085041}
+  .s-verkauf{background:#faece7}.s-verkauf .step-num{background:#f5c4b3;color:#4a1b0c}.s-verkauf h3{color:#712b13}
+  .s-wb{background:#eeedfe}.s-wb .step-num{background:#cecbf6;color:#26215c}.s-wb h3{color:#3c3489}
+  .s-zahlung{background:#fef9e7}.s-zahlung .step-num{background:#f5e6a3;color:#5c4a04}.s-zahlung h3{color:#6b5a10}
+  .s-abschr{background:#e6f1fb}.s-abschr .step-num{background:#b5d4f4;color:#042c53}.s-abschr h3{color:#0c447c}
+  .s-abschluss{background:#f3f2f0}.s-abschluss .step-num{background:#c8c6be;color:#3d3c38}.s-abschluss h3{color:#3d3c38}
+  .s-vergleich{background:#f5f0fa}.s-vergleich .step-num{background:#d4c4eb;color:#3b2264}.s-vergleich h3{color:#3b2264}
+
+  .bs-row{display:flex;align-items:center;gap:.3rem;font-size:.72rem;margin-bottom:.3rem;flex-wrap:wrap}
+  .bs-label{font-size:.64rem;color:#73726c;min-width:80px}
+
+  input[type="text"]{
+    font-family:'DM Mono',monospace;font-size:.68rem;
+    border:1.5px dashed rgba(0,0,0,.18);border-radius:4px;
+    background:rgba(255,255,255,.6);padding:3px 6px;outline:none;
+    transition:border-color .15s,background .15s;color:#2c2c2a;
+  }
+  input:focus{border-color:rgba(0,0,0,.4);background:rgba(255,255,255,.9)}
+  input.correct{background:rgba(29,158,117,.12);border-color:#1D9E75;color:#085041}
+  input.incorrect{background:rgba(226,75,74,.1);border-color:#E24B4A;color:#791f1f}
+  .inp-bs{width:100%;max-width:280px}
+  .inp-amt{width:100%;max-width:180px}
+  .inp-num{flex:1;min-width:0;width:100%;font-size:.66rem;padding:2px 5px}
+
+  .konten-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.3rem}
+  .t-konto{flex:1;min-width:200px}
+  .t-title{font-family:'DM Sans',sans-serif;font-weight:600;font-size:.68rem;text-align:center;padding-bottom:2px}
+  .t-body{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #888}
+  .t-left,.t-right{padding:3px 4px;display:flex;flex-direction:column;gap:2px}
+  .t-left{border-right:1px solid rgba(0,0,0,.12)}
+  .t-entry{display:flex;align-items:center;gap:3px}
+  .t-entry-label{color:#888;font-size:.56rem;font-family:'DM Sans',sans-serif;min-width:32px;flex-shrink:0}
+  .t-sep{border-top:1px solid rgba(0,0,0,.1);margin:1px 0}
+  .t-total{font-weight:600}
+
+  .buw-row{display:flex;align-items:center;gap:.3rem;font-size:.72rem;margin-top:.3rem}
+
+  .section-title{font-size:1rem;font-weight:700;margin:1.8rem 0 .8rem;padding-bottom:.3rem;border-bottom:2px solid #d3d1c7}
+
+  .vergleich-box{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.3rem}
+  .v-col{flex:1;min-width:220px;padding:.5rem .6rem;border-radius:8px;font-size:.76rem;line-height:1.55}
+  .v-col.v-dir{background:#faece7}
+  .v-col.v-ind{background:#e6f1fb}
+  .v-col h4{font-size:.78rem;font-weight:600;margin-bottom:.3rem}
+  .v-col.v-dir h4{color:#712b13}
+  .v-col.v-ind h4{color:#0c447c}
+
+  .footer{text-align:center;margin-top:1.2rem;font-size:.72rem;color:#888;line-height:1.45}
+
+  @media(max-width:600px){.konten-row,.vergleich-box{flex-direction:column}.t-konto{min-width:unset}}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Fallbeispiel – Eintausch Iveco → Ford</h1>
+  <p class="subtitle">Kauf und Verkauf von Anlagen (Kapitel 3.2.4)</p>
+
+  <!-- ===== ALLGEMEINE AUSGANGSLAGE ===== -->
+  <div class="aufgabe">
+    <h2>Ausgangslage</h2>
+    <p>Die Transportfirma Müller AG besitzt einen Kleintransporter der Marke <strong>Iveco</strong>, der vor mehreren Jahren für Fr. 80'000 angeschafft wurde. Inzwischen ist der Transporter fast vollständig abgeschrieben – sein Buchwert beträgt nur noch <strong>Fr. 5'000</strong>.</p>
+    <p>Am <strong>15. Januar</strong> wird der alte Iveco beim Händler gegen einen neuen Kleintransporter <strong>Ford</strong> eingetauscht. Der Händler stellt eine Rechnung über Fr. 60'000 für den Ford und nimmt den Iveco <strong>zum Buchwert</strong> an Zahlung. Den Restbetrag überweist die Müller AG per Bank.</p>
+    <p>Am <strong>31. Dezember</strong> wird der neue Ford mit <strong>20% vom Anschaffungswert</strong> linear abgeschrieben.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-solve" onclick="solve()">Lösung anzeigen</button>
+    <button class="btn btn-reset" onclick="resetAll()">Zurücksetzen</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="section-title">a) Direkte Verbuchung</div>
+  <!-- ============================================================ -->
+
+  <div class="al al-dir">
+    <h3>Ausgangslage – direkte Methode</h3>
+    <p>Bei der direkten Methode gibt es kein Wertberichtigungskonto. Das Konto Fahrzeuge zeigt direkt den <strong>Buchwert</strong>.</p>
+    <div class="data-grid">
+      <span class="label">Konto Fahrzeuge (Buchwert Iveco)</span><span class="val">Fr. 5'000.–</span>
+    </div>
+  </div>
+
+  <div class="step s-kauf">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 1 – Kauf des neuen Ford</h3></div>
+    <div class="step-explain">Der Händler stellt eine Rechnung über Fr. 60'000 für den neuen Ford. Es entsteht eine <strong>Verbindlichkeit (VLL)</strong>. Das Konto Fahrzeuge nimmt den neuen Wert auf.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="Fahrzeuge / VLL"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="60'000"></div>
+  </div>
+
+  <div class="step s-verkauf">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 2 – Eintausch des alten Iveco</h3></div>
+    <div class="step-explain">Der Händler nimmt den Iveco zum Buchwert (Fr. 5'000) an Zahlung. Dieser Betrag wird von der Rechnung abgezogen – die VLL sinkt. Das Konto Fahrzeuge wird um den BuW des alten Iveco vermindert.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="VLL / Fahrzeuge"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="5'000"></div>
+  </div>
+
+  <div class="step s-zahlung">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 3 – Banküberweisung Restbetrag</h3></div>
+    <div class="step-explain">Rechnung Fr. 60'000 minus Eintausch Fr. 5'000 = Restbetrag <strong>Fr. 55'000</strong>, der per Bank bezahlt wird.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="VLL / Bank"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="55'000"></div>
+  </div>
+
+  <div class="step s-abschr">
+    <div class="step-header"><span class="step-num">31.12.</span><h3>Schritt 4 – Abschreibung Ende Jahr</h3></div>
+    <div class="step-explain">Der neue Ford wird mit 20% vom AnW (Fr. 60'000) abgeschrieben. Bei der direkten Methode wird der Betrag <strong>direkt vom Anlagekonto</strong> abgezogen.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="Abschreibungen / Fahrzeuge"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="12'000"></div>
+  </div>
+
+  <div class="step s-abschluss">
+    <div class="step-header"><span class="step-num">31.12.</span><h3>Abschluss – Konto Fahrzeuge</h3></div>
+    <div class="step-explain">Der Schlussbestand zeigt direkt den Buchwert des Ford.</div>
+    <div class="konten-row">
+      <div class="t-konto">
+        <div class="t-title">Fahrzeuge</div>
+        <div class="t-body">
+          <div class="t-left">
+            <div class="t-entry"><span class="t-entry-label">AB</span><input type="text" class="inp-num" data-answer="5'000"></div>
+            <div class="t-entry"><span class="t-entry-label">Kauf</span><input type="text" class="inp-num" data-answer="60'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="65'000"></div>
+          </div>
+          <div class="t-right">
+            <div class="t-entry"><span class="t-entry-label">Eint.</span><input type="text" class="inp-num" data-answer="5'000"></div>
+            <div class="t-entry"><span class="t-entry-label">Abschr.</span><input type="text" class="inp-num" data-answer="12'000"></div>
+            <div class="t-entry"><span class="t-entry-label">SB</span><input type="text" class="inp-num" data-answer="48'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="65'000"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="section-title">b) Indirekte Verbuchung</div>
+  <!-- ============================================================ -->
+
+  <div class="al al-ind">
+    <h3>Ausgangslage – indirekte Methode</h3>
+    <p>Bei der indirekten Methode werden <strong>zwei Konten</strong> geführt: Das Konto Fahrzeuge zeigt den ursprünglichen <strong>Anschaffungswert</strong>, das Konto WB Fahrzeuge die <strong>kumulierten Abschreibungen</strong>. Der Buchwert ergibt sich aus der Differenz: 80'000 − 75'000 = Fr. 5'000.</p>
+    <div class="data-grid">
+      <span class="label">Konto Fahrzeuge (AnW Iveco)</span><span class="val">Fr. 80'000.–</span>
+      <span class="label">Konto WB Fahrzeuge (kum. Abschreibungen)</span><span class="val">Fr. 75'000.–</span>
+      <span class="label">→ Buchwert Iveco</span><span class="val">Fr. 5'000.–</span>
+    </div>
+  </div>
+
+  <div class="step s-kauf">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 1 – Kauf des neuen Ford</h3></div>
+    <div class="step-explain">Gleich wie bei der direkten Methode – der Kauf ist unabhängig von der Verbuchungsmethode.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="Fahrzeuge / VLL"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="60'000"></div>
+  </div>
+
+  <div class="step s-verkauf">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 2 – Eintausch des alten Iveco zum Buchwert</h3></div>
+    <div class="step-explain">Gleich wie bei der direkten Methode: Der Eintauschwert (Fr. 5'000) wird der VLL gutgeschrieben.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="VLL / Fahrzeuge"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="5'000"></div>
+  </div>
+
+  <div class="step s-wb">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 3 – Ausbuchung der kumulierten Wertberichtigung</h3></div>
+    <div class="step-explain"><strong>Dieser Schritt ist neu – er existiert nur bei der indirekten Methode!</strong><br><br>
+    Der Iveco ist weg, also müssen auch seine kumulierten Abschreibungen (Fr. 75'000) aus dem WB-Konto entfernt werden. Gleichzeitig wird das Konto Fahrzeuge um denselben Betrag vermindert – damit verschwindet der restliche AnW des Iveco aus dem Anlagekonto.<br><br>
+    <strong>Ergebnis:</strong> Nach diesem Schritt steht im Konto Fahrzeuge nur noch der AnW des neuen Ford (Fr. 60'000), und das WB-Konto ist leer – bereit für die Abschreibungen des Ford.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="WB Fahrzeuge / Fahrzeuge"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="75'000"></div>
+  </div>
+
+  <div class="step s-zahlung">
+    <div class="step-header"><span class="step-num">15.01.</span><h3>Schritt 4 – Banküberweisung Restbetrag</h3></div>
+    <div class="step-explain">Gleich wie bei der direkten Methode.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="VLL / Bank"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="55'000"></div>
+  </div>
+
+  <div class="step s-abschr">
+    <div class="step-header"><span class="step-num">31.12.</span><h3>Schritt 5 – Abschreibung Ende Jahr</h3></div>
+    <div class="step-explain">Bei der indirekten Methode wird die Abschreibung <strong>über das WB-Konto</strong> verbucht – nicht direkt vom Anlagekonto.</div>
+    <div class="bs-row"><span class="bs-label">Buchungssatz</span><input type="text" class="inp-bs" data-answer="Abschreibungen / WB Fahrzeuge"></div>
+    <div class="bs-row"><span class="bs-label">Betrag</span><input type="text" class="inp-amt" data-answer="12'000"></div>
+  </div>
+
+  <div class="step s-abschluss">
+    <div class="step-header"><span class="step-num">31.12.</span><h3>Abschluss – beide Konten</h3></div>
+    <div class="step-explain">Tragen Sie alle Buchungen in die Konten ein und schliessen Sie ab.</div>
+    <div class="konten-row">
+      <div class="t-konto">
+        <div class="t-title">Fahrzeuge</div>
+        <div class="t-body">
+          <div class="t-left">
+            <div class="t-entry"><span class="t-entry-label">AB</span><input type="text" class="inp-num" data-answer="80'000"></div>
+            <div class="t-entry"><span class="t-entry-label">Kauf</span><input type="text" class="inp-num" data-answer="60'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="140'000"></div>
+          </div>
+          <div class="t-right">
+            <div class="t-entry"><span class="t-entry-label">Eint.</span><input type="text" class="inp-num" data-answer="5'000"></div>
+            <div class="t-entry"><span class="t-entry-label">WB</span><input type="text" class="inp-num" data-answer="75'000"></div>
+            <div class="t-entry"><span class="t-entry-label">SB</span><input type="text" class="inp-num" data-answer="60'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="140'000"></div>
+          </div>
+        </div>
+      </div>
+      <div class="t-konto">
+        <div class="t-title">WB Fahrzeuge</div>
+        <div class="t-body">
+          <div class="t-left">
+            <div class="t-entry"><span class="t-entry-label">Ausb.</span><input type="text" class="inp-num" data-answer="75'000"></div>
+            <div class="t-entry"><span class="t-entry-label">SB</span><input type="text" class="inp-num" data-answer="12'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="87'000"></div>
+          </div>
+          <div class="t-right">
+            <div class="t-entry"><span class="t-entry-label">AB</span><input type="text" class="inp-num" data-answer="75'000"></div>
+            <div class="t-entry"><span class="t-entry-label">Abschr.</span><input type="text" class="inp-num" data-answer="12'000"></div>
+            <div class="t-sep"></div>
+            <div class="t-entry t-total"><span class="t-entry-label"></span><input type="text" class="inp-num" data-answer="87'000"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="buw-row">
+      <span class="bs-label">Buchwert</span>
+      <input type="text" class="inp-amt" data-answer="60'000 − 12'000 = 48'000">
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="section-title">c) Vergleich</div>
+  <!-- ============================================================ -->
+
+  <div class="step s-vergleich">
+    <div class="step-header"><span class="step-num">c</span><h3>Buchwert Ende Jahr vergleichen</h3></div>
+    <div class="step-explain">Beide Methoden müssen <strong>denselben Buchwert</strong> ergeben – sie unterscheiden sich nur in der Darstellung, nicht im Ergebnis.</div>
+
+    <div class="vergleich-box">
+      <div class="v-col v-dir">
+        <h4>a) Direkte Verbuchung</h4>
+        <div class="bs-row"><span class="bs-label">SB Fahrzeuge</span><input type="text" class="inp-amt" data-answer="48'000"></div>
+        <div class="step-explain" style="margin-top:.3rem;margin-bottom:0">Der Buchwert ist <strong>direkt im Konto</strong> als Schlussbestand ersichtlich.</div>
+      </div>
+      <div class="v-col v-ind">
+        <h4>b) Indirekte Verbuchung</h4>
+        <div class="bs-row"><span class="bs-label">AnW (SB Fahrz.)</span><input type="text" class="inp-amt" data-answer="60'000"></div>
+        <div class="bs-row"><span class="bs-label">− WB Fahrzeuge</span><input type="text" class="inp-amt" data-answer="12'000"></div>
+        <div class="bs-row"><span class="bs-label"><strong>= Buchwert</strong></span><input type="text" class="inp-amt" data-answer="48'000"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">Fallbeispiel nach Grünig, Rechnungswesen 2, Kapitel 3.2.4</p>
+</div>
+
+<script>
+function normalize(s){return s.replace(/\s+/g,' ').replace(/['′'´]/g,"'").replace(/[–—]/g,'-').replace(/×/g,'x').replace(/\*/g,'x').trim().toLowerCase()}
+function stripSep(s){return s.replace(/[''']/g,'')}
+function extractResult(s){var m=s.match(/=\s*([^\s]+)\s*$/);return m?m[1]:null}
+function checkField(el){
+  const v=normalize(el.value),a=normalize(el.dataset.answer);
+  if(!v){el.classList.remove('correct','incorrect');return}
+  var ok=false;
+  if(v===a)ok=true;
+  if(!ok&&stripSep(v)===stripSep(a))ok=true;
+  var res=extractResult(a);
+  if(!ok&&res){if(v===res||stripSep(v)===stripSep(res))ok=true}
+  el.classList.toggle('correct',ok);
+  el.classList.toggle('incorrect',!ok);
+}
+document.querySelectorAll('input[data-answer]').forEach(el=>{
+  el.addEventListener('blur',()=>checkField(el));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkField(el)}});
+});
+function solve(){document.querySelectorAll('input[data-answer]').forEach(el=>{el.value=el.dataset.answer;el.classList.add('correct');el.classList.remove('incorrect')})}
+function resetAll(){document.querySelectorAll('input[data-answer]').forEach(el=>{el.value='';el.classList.remove('correct','incorrect')})}
+</script>
+</body>
+</html>
